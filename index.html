@@ -82,6 +82,51 @@ main{padding:20px}
 footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 0 30px}
 .panel{display:none}.panel.on{display:block}
 </style>
+<style>
+  html.gated main, html.gated #tabs, html.gated #who { display: none !important; }
+  #gate { display: none; background: #fff; border-radius: 12px; padding: 28px 24px; margin: 24px auto; width: calc(100% - 40px); max-width: 640px; box-shadow: 0 2px 10px rgba(0,0,0,.06); box-sizing: border-box; }
+  html.gated #gate { display: block; }
+  #gate h2 { margin: 0 0 10px; font-size: 22px; } #gate p { font-size: 17px; line-height: 1.5; margin: 8px 0; }
+  header { display: flow-root; }
+  main { margin-top: 20px; }
+  #left { background: #F5A623; color: #0B1F3A; font-weight: 700; font-size: 15px; text-align: center; padding: 8px 12px; }
+  html.gated #left { display: none; }
+</style>
+<script>
+/* ===== DAILY TIMER (India time): change these two lines to open or close at another time ===== */
+const OPENS  = "2026-12-23T08:00:00+05:30";
+const CLOSES = "2026-12-23T23:59:00+05:30";
+/* ============================================================================================ */
+(function () {
+  const open = Date.parse(OPENS), close = Date.parse(CLOSES), root = document.documentElement;
+  let shift = 0, gate, left;   // shift corrects a phone whose clock is wrong
+  const gap = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return h ? h + " h " + m + " min" : m ? m + " min " + (s % 60) + " s" : s + " s"; };
+  function tick() {
+    const now = Date.now() + shift, early = now < open, late = now >= close;
+    root.classList.toggle("gated", early || late);
+    if (!gate) return;
+    if (early) gate.innerHTML = "<h2>Day 7 is not open yet</h2><p>It opens on <b>Wednesday, 23 December at 8:00 am</b>.</p><p>This page opens by itself at that time.</p>";
+    else if (late) gate.innerHTML = "<h2>Day 7 is now closed</h2><p>The Day 7 exit test and practice exercise are no longer accepting answers.</p>";
+    else left.textContent = "Closes today at 11:59 pm \u00b7 " + gap(close - now) + " left";
+  }
+  tick();
+  document.addEventListener("DOMContentLoaded", () => {
+    gate = document.createElement("div"); gate.id = "gate";
+    left = document.createElement("div"); left.id = "left";
+    document.querySelector("header").after(left, gate);
+    tick(); setInterval(tick, 1000);
+  });
+  function sync() {
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(r => {
+      const t = Date.parse(r.headers.get("date") || "");
+      if (t) { const d = t - Date.now(); shift = Math.abs(d) > 60000 ? d : 0; tick(); }
+    }).catch(() => {});
+  }
+  sync();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { sync(); tick(); } });
+})();
+</script>
 </head>
 <body>
 <header><div class="wrap">
